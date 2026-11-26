@@ -7,6 +7,18 @@ export interface Job {
 
 export type NewJob = Pick<Job, 'customerName' | 'material'>;
 
+export interface PriceItem {
+  name: string;
+  rate: number;
+}
+
+export interface PriceList {
+  materials: PriceItem[];
+  edges: PriceItem[];
+  sinkCutout: number;
+  roundedCorner: number;
+}
+
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method,
@@ -25,3 +37,4 @@ export const getJobs = () => request<Job[]>('/api/jobs');
 export const getJob = (id: number) => request<Job>(`/api/jobs/${id}`);
 export const createJob = (job: NewJob) => request<Job>('/api/jobs', 'POST', job);
 export const updateJob = (job: Job) => request<Job>(`/api/jobs/${job.id}`, 'PUT', job);
+export const getPriceList = () => request<PriceList>('/api/price-list');

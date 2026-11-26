@@ -12,12 +12,13 @@ export interface Design {
   roundedCorners: number;
 }
 
-export const defaultDesign = (material: string): Design => ({
+/** Starting design for a job: a 10 ft straight counter with one sink. */
+export const defaultDesign = (material: string, edge: string): Design => ({
   shape: 'rect',
   lengths: [120],
   depth: 25.5, // 24" cabinet + 1.5" overhang
   material,
-  edge: 'Eased',
+  edge,
   sinks: 1,
   roundedCorners: 0,
 });

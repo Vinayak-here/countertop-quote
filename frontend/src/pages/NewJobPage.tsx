@@ -1,15 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createJob } from '../api';
-
-const MATERIALS = ['Granite', 'Quartz', 'Marble'];
+import { createJob, getPriceList } from '../api';
 
 export function NewJobPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: prices } = useQuery({ queryKey: ['price-list'], queryFn: getPriceList });
   const [customerName, setCustomerName] = useState('');
-  const [material, setMaterial] = useState(MATERIALS[0]);
+  const [material, setMaterial] = useState('');
+  const selected = material || prices?.materials[0]?.name || '';
 
   const save = useMutation({
     mutationFn: createJob,
@@ -21,7 +21,7 @@ export function NewJobPage() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    save.mutate({ customerName, material });
+    save.mutate({ customerName, material: selected });
   };
 
   return (
@@ -35,11 +35,11 @@ export function NewJobPage() {
         </label>
         <label>
           Material
-          <select value={material} onChange={(e) => setMaterial(e.target.value)}>
-            {MATERIALS.map((m) => <option key={m}>{m}</option>)}
+          <select value={selected} onChange={(e) => setMaterial(e.target.value)}>
+            {prices?.materials.map((m) => <option key={m.name}>{m.name}</option>)}
           </select>
         </label>
-        <button type="submit" className="button" disabled={save.isPending}>Save job</button>
+        <button type="submit" className="button" disabled={save.isPending || !prices}>Save job</button>
       </form>
     </>
   );
