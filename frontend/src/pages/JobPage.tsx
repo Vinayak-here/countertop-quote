@@ -3,11 +3,17 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getJob, getPriceList, type Job, type PriceList } from '../api';
 import { CounterDrawing } from '../components/CounterDrawing';
-import { outline } from '../quote/geometry';
+import { outline, problems } from '../quote/geometry';
 import { priceDesign } from '../quote/pricing';
-import { defaultDesign, type Design } from '../quote/types';
+import { DEFAULT_LENGTHS, defaultDesign, LEG_NAMES, type Design, type ShapeKind } from '../quote/types';
 
 const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+const SHAPES: { kind: ShapeKind; label: string }[] = [
+  { kind: 'rect', label: 'Straight' },
+  { kind: 'L', label: 'L-shape' },
+  { kind: 'U', label: 'U-shape' },
+];
 
 export function JobPage() {
   const id = Number(useParams().id);
@@ -25,23 +31,47 @@ function JobEditor({ job, prices }: { job: Job; prices: PriceList }) {
   );
   const update = (patch: Partial<Design>) => setDesign({ ...design, ...patch });
 
+  const setShape = (shape: ShapeKind) => update({ shape, lengths: [...DEFAULT_LENGTHS[shape]] });
+  const setLength = (index: number, value: number) => {
+    const lengths = [...design.lengths];
+    lengths[index] = value;
+    update({ lengths });
+  };
+
   const points = outline(design);
   const quote = priceDesign(design, prices);
+  const warnings = problems(design);
 
   return (
     <>
       <h1>{job.customerName}</h1>
 
       <section className="card">
+        <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+          {SHAPES.map((s) => (
+            <button
+              key={s.kind}
+              type="button"
+              className="button"
+              style={design.shape === s.kind ? undefined : { background: '#fff', color: '#1d5fa8', border: '1px solid #1d5fa8' }}
+              onClick={() => setShape(s.kind)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
         <CounterDrawing points={points} />
+        {warnings.length > 0 && <p className="errors">{warnings.join(' ')}</p>}
       </section>
 
       <section className="card form">
-        <label>
-          Length (in)
-          <input type="number" min={12} value={design.lengths[0]}
-            onChange={(e) => update({ lengths: [Number(e.target.value)] })} />
-        </label>
+        {LEG_NAMES[design.shape].map((name, i) => (
+          <label key={name}>
+            {name} (in)
+            <input type="number" min={12} value={design.lengths[i]}
+              onChange={(e) => setLength(i, Number(e.target.value))} />
+          </label>
+        ))}
         <label>
           Depth (in)
           <input type="number" min={12} step={0.5} value={design.depth}
