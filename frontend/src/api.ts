@@ -12,6 +12,15 @@ export interface PriceItem {
   rate: number;
 }
 
+export interface Job {
+  id: number;
+  customerName: string;
+  material: string;
+  design: string;
+  quoteTotal: number;
+  createdDate: string;
+}
+
 export interface PriceList {
   materials: PriceItem[];
   edges: PriceItem[];
