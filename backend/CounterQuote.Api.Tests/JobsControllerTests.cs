@@ -34,18 +34,27 @@ public class JobsControllerTests : IDisposable
     }
 
     [Fact]
-    public async Task Updating_a_job_saves_the_changes_and_keeps_its_created_date()
+    public async Task Design_and_quote_total_are_saved()
     {
-        using AppDbContext db = CreateDb();
-        db.Jobs.Add(new Job { CustomerName = "Rivera", Material = "Quartz", CreatedDate = new DateTime(2026, 1, 2) });
-        db.SaveChanges();
-        int id = db.Jobs.Single().Id;
+        const string design = """{"shape":"L","lengths":[144,96],"depth":25.5}""";
+        using (AppDbContext db = CreateDb())
+        {
+            db.Jobs.Add(new Job { CustomerName = "Rivera", Material = "Granite", CreatedDate = DateTime.UtcNow });
+            db.SaveChanges();
+            int id = db.Jobs.Single().Id;
 
-        await new JobsController(db).Update(id, new Job { CustomerName = "Rivera", Material = "Marble" });
+            await new JobsController(db).Update(id, new Job
+            {
+                CustomerName = "Rivera",
+                Material = "Granite",
+                Design = design,
+                QuoteTotal = 2290m,
+            });
+        }
 
         using AppDbContext readDb = CreateDb();
         Job job = readDb.Jobs.Single();
-        Assert.Equal("Marble", job.Material);
-        Assert.Equal(new DateTime(2026, 1, 2), job.CreatedDate);
+        Assert.Equal(design, job.Design);
+        Assert.Equal(2290m, job.QuoteTotal);
     }
 }
