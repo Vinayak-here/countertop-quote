@@ -36,3 +36,13 @@ export const defaultDesign = (material: string, edge: string): Design => ({
   sinks: 1,
   roundedCorners: 0,
 });
+
+/** Reads a saved design. Empty or broken JSON falls back to the default. */
+export function loadDesign(json: string, fallback: Design): Design {
+  if (!json) return fallback;
+  try {
+    return { ...fallback, ...JSON.parse(json) };
+  } catch {
+    return fallback;
+  }
+}
